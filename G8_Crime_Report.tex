@@ -1,0 +1,226 @@
+% Compile with pdfLaTeX. All tables and figures are contained in this file.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=0.99in,right=0.99in,top=1.03in,bottom=1in,headheight=24pt,headsep=21pt,footskip=31pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,tabularx,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{172C40}
+\definecolor{accent}{HTML}{11685E}
+\definecolor{slate}{HTML}{496076}
+\definecolor{line}{HTML}{C3D0D4}
+\definecolor{pale}{HTML}{E9F2F0}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={How Predictable Is Crime Type?},pdfauthor={IEOR 4523 Group 8}]{hyperref}
+\fancyhf{}
+\pagestyle{fancy}
+\fancyhead[L]{\small\sffamily\bfseries\color{ink}IEOR 4523\quad /\quad GROUP 8}
+\fancyhead[R]{\small\sffamily\color{slate}LOS ANGELES\quad 2020--2024}
+\fancyfoot[L]{\small\sffamily\color{slate}How Predictable Is Crime Type?}
+\fancyfoot[R]{\small\sffamily\bfseries\color{accent}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height 0.6pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{1.6em}
+\linespread{1.15}
+\raggedbottom
+\newcommand{\kicker}[1]{{\noindent\sffamily\bfseries\small\color{accent}#1\par}}
+\newcommand{\tit}[1]{{\noindent\sffamily\bfseries\fontsize{23}{26}\selectfont #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{6pt}{\noindent\sffamily\bfseries\large\color{ink}#1\par}\nobreak\vspace{-3pt}}
+\newcommand{\note}[1]{\par{\sffamily\small\color{slate}#1\par}}
+\newcommand{\hl}[1]{\textcolor{accent}{\textbf{#1}}}
+\newcommand{\tbl}{\sffamily\small\renewcommand{\arraystretch}{1.14}\setlength{\tabcolsep}{4pt}}
+\newcommand{\barplot}[1]{\textcolor{accent}{\rule{#1pt}{6pt}}}
+\begin{document}
+\color{ink}
+\fontsize{11.7}{13.9}\selectfont
+\kicker{01\quad RESEARCH QUESTION}
+{\sffamily\bfseries\fontsize{29}{32}\selectfont How Predictable Is Crime Type?\par}
+{\large\color{slate}What eight fields in an LAPD report can tell us about an incident\par}
+\vspace{4pt}
+
+Six reports in our training data looked identical to our classifier. Each described a weekday afternoon in the fall at a multi-unit residence in Wilshire. All six listed the victim as a 34-year-old woman and recorded the same descent code. Two reports described property or financial crimes, two involved violent or personal crimes, and two fell under Other Crimes. A classifier that gives the same answer for identical inputs could get at most two of these six right.
+
+We deliberately chose this three-way tie from the training data to see what our model could distinguish. The example led us back to our central question. \textbf{How much can we infer about a reported offense from when and where it happened and the recorded characteristics of the victim?} We also wanted to know which distinctions disappeared when we simplified the data.
+
+\sub{Why we changed our original question}
+We initially wanted to map the probability that a woman of a given age would experience a crime in different parts of Los Angeles. A row in the City of Los Angeles \href{https://catalog.data.gov/dataset/crime-data-from-2020-to-present}{crime dataset} describes a reported incident. We had no records of comparable visits during which nothing happened, or even a count of how many people of that age spent time in each area. A busy area could have more reports simply because more people passed through it. We could map reports, but we lacked the denominator for an individual risk estimate.
+
+We then aggregated incidents by \href{https://github.com/Cynthia0209/Los-Angeles-Crime-Prediction/blob/a7398a5351cb31d1597d0bad34469d82a18f241d/weekly_crime_counts.csv}{patrol area and week}. We tried using the previous week's reports and a four-week moving average to forecast counts. This gave us a measurable outcome, but collapsed the differences between individual incidents. We also saw a sharp drop in the legacy export in 2024. LAPD \href{https://www.lapdonline.org/newsroom/lapd-transitions-to-new-records-management-system-nr24089cm/}{began changing reporting systems} on March 7, so we could not safely interpret that drop as a change in crime alone.
+
+\sub{A question we could check against the records}
+The LAPD file contains both a description of the setting and a code for the offense. We could use those two parts of the same report to study how much a map of incidents leaves out. We hid the offense code and asked how closely we could recover its broad category from context alone. This let us check our predictions against a recorded answer and study which details mattered. Across 220,086 test reports, our best model classified \hl{68.97\%} correctly, yet identified only about \hl{4\%} of Other Crimes. That gap led us to examine both the inputs and the way we scored the model.
+
+\newpage
+\kicker{02\quad DATA AND TARGET DESIGN}
+\tit{What did we lose by grouping offenses?}
+
+Our original export had 1,004,894 rows and 28 columns. We removed four sparsely populated fields, excluded reports missing Crm Cd 1 or key victim and premise fields, and kept coordinates within a broad Los Angeles bounding box. We kept victim ages from 1 to 100. These steps left \textbf{733,617 reports} with occurrence dates from 2020 through 2024.
+
+The age filter alone removed 123,885 records. A report with no usable victim age can still describe a real crime. For example, some property crimes may have no individual victim whose age can be recorded. Our results apply to the retained reports, and the cleaning rules could have changed the mix of offenses. Appendix A shows the sample after each step.
+
+\sub{What the original descriptions revealed}
+We found 138 offense descriptions, 51 with fewer than 100 observations each. Even common offenses differed markedly by setting. Burglary from a vehicle accounted for 29.0\% of parking-lot reports and 2.9\% of sidewalk reports. Time also seemed promising. Of all recorded burglaries from vehicles, 44.6\% occurred between 6 p.m. and midnight, compared with 10.9\% of identity thefts.
+
+These two offenses eventually received the same broad label. A feature can help distinguish specific offenses and still contribute little to our final task. We needed to test the predictors again after grouping the labels.
+
+\sub{Why we moved from twelve categories to three}
+In an earlier version we grouped codes into twelve categories. XGBoost achieved 42.16\% accuracy and a macro F1 of about 0.29. It recovered 72\% of thefts from vehicles but only 2\% of robberies, despite 9,001 robberies in that test set. Sample size alone seemed an incomplete explanation. The use or threat of force can distinguish robbery from theft, yet none of our eight fields describes what the offender did.
+
+We grouped the primary codes by the harm described. We separated offenses involving property or financial loss from those involving harm or threats to a person. We used a third group for the remaining codes. Property and Financial Crimes accounted for 55.35\% of retained reports, Violent and Personal Crimes for 39.22\%, and Other Crimes for 5.43\%. We checked that every observed code had exactly one assignment. The last group includes trespassing and violations of restraining orders, behaviors that can occur in very different settings.
+
+The broader task gives up detail. A model can confuse identity theft with burglary and still receive full credit. The earlier version also used a slightly different sample. We therefore treat its results as evidence of how our question evolved, and compare models only within the same task.
+
+\newpage
+\kicker{03\quad MODELING AND EVALUATION}
+\tit{Which inputs helped us classify a report?}
+
+We built three time features from the date and clock time of each incident. We used season, a weekend indicator, and one of four six-hour periods. We represented place with the patrol area and the premise code, which distinguishes settings such as parking lots and homes. The remaining fields were the victim's age, recorded sex, and recorded descent. We excluded offense codes and descriptions because they define the answer. We also left out case status, weapon details, and police codes describing the incident.
+
+\sub{How we compared the models}
+We used a stratified random split with 513,531 training and 220,086 test reports. Always predicting Property and Financial Crimes would already classify 55.35\% correctly. Accuracy tells us the share of all reports we classified correctly, but the largest class drives much of that number. We also calculated F1 from precision and recall for each class and averaged the three scores equally to obtain macro F1.
+
+We used a depth-12 decision tree as a baseline. For Random Forest, CatBoost, and XGBoost, we selected the highest mean macro F1 over the same three stratified training folds. XGBoost's grid contained 1,296 combinations. Its selected model achieved 0.4839 in validation and 0.4854 on the test set. Test accuracy rose from 68.52\% before tuning to 68.97\% afterward. CatBoost finished just 0.26 percentage points behind in accuracy. All four models recovered at most 4\% of Other Crimes (Appendix A).
+
+\sub{What if we remove the premise code?}
+We kept the selected XGBoost settings fixed and trained it again on different subsets of inputs. All comparisons from here on use the three training folds. We kept the original test comparison unchanged. We report the mean of the three validation scores for each experiment in Appendix B.
+
+Time alone gave 55.34\% accuracy, almost identical to always picking the largest group. Area and premise together reached 63.77\%. Removing only the premise code from the full model lowered accuracy from \hl{68.84\% to 62.33\%}. Knowing the kind of place where a report originated added information even when the model already knew the patrol area.
+
+With time, place, and age we reached 67.07\%. Adding recorded sex and descent together brought accuracy to 68.84\%. This comparison measures their joint contribution under one encoding. It cannot tell us whether either field is necessary on its own or whether errors are evenly distributed across demographic groups.
+
+\newpage
+\kicker{04\quad ERROR ANALYSIS AND CONCLUSIONS}
+\tit{Why did the model miss Other Crimes?}
+
+We considered two explanations. The inputs might leave different offenses looking alike. The model might also favor the larger classes when the evidence is uncertain. We tested these ideas separately.
+
+\sub{Identical inputs can hide different offenses}
+We grouped training reports by all eight inputs. Of 417,089 distinct combinations, 32,745 appeared with multiple labels. These mixed groups contained 88,409 reports, or 17.22\% of the training set. The share reached 35.45\% among Other Crimes, compared with 14.17\% among Property and Financial Crimes.
+
+For each combination \(x\), we counted the cases with each label \(c\). Even a rule that memorized the most common label in every group would miss
+\[
+  \sum_x \bigl(n_x-\max_c n_{x,c}\bigr) = 37{,}104
+\]
+training reports. This calculation describes ambiguity in the observed sample. It cannot establish a ceiling on accuracy for new reports or explain every error.
+
+\sub{A check that changed our interpretation}
+We suspected that grouping times into six-hour periods had erased useful distinctions. Replacing periods with the recorded hour reduced the share of reports in mixed groups to \hl{4.06\%}. Then we shuffled the hours within each period. With the link between an incident and its exact hour broken, the share fell even further, to \hl{3.99\%}.
+
+Giving the model more possible input combinations made exact matches rarer. The real hour still beat the shuffled hour in all three folds, but the mean accuracy gap was only 0.38 percentage points. The fall in mixed groups had overstated the practical value of finer timing.
+
+\sub{What it cost to recover more cases}
+We gave each class equal total weight within each fitting fold. Other Crimes recall rose from 3.44\% to 58.92\%, while precision fell from 63.34\% to 12.40\%. About seven of every eight cases flagged as Other were false positives. Macro F1 rose slightly, from 0.4839 to 0.4881, while accuracy fell to 56.54\%.
+
+Knowing the type of place helped us classify reports much more than knowing the exact hour. Even with this useful context, none of our models achieved both high precision and high recall for Other Crimes. We would next measure recall separately for restraining-order violations and trespassing, the two most common offenses in this group.
+
+\newpage
+\linespread{1.035}\small
+\setlength{\parskip}{4pt}
+\kicker{APPENDIX A\quad DATA AND ORIGINAL MODEL RESULTS}
+\tit{From the raw export to the test set}
+
+\sub{A1\quad Which records entered the analysis?}
+{\tbl
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Step & Remaining & Removed at step\\
+\midrule
+Original export (28 columns) & 1,004,894 & ---\\
+Remove rows missing Crm Cd 1 & 1,004,883 & 11\\
+Require victim sex, descent, premise code and description & 859,664 & 145,219\\
+Apply latitude and longitude bounds & 857,502 & 2,162\\
+Keep victim ages 1--100 & \textbf{733,617} & 123,885\\
+\bottomrule
+\end{tabular*}}
+\note{We dropped Crm Cd 2--4 and Cross Street. Our coordinate bounds were 33.7--34.4 degrees north and 118.1--118.7 degrees west. We used Crm Cd for the target mapping.}
+
+\sub{A2\quad The task changed between versions}
+{\tbl
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Final label & All cases & Training & Test\\
+\midrule
+Property and Financial Crimes & 406,068 & 284,247 & 121,821\\
+Violent and Personal Crimes & 287,729 & 201,410 & 86,319\\
+Other Crimes & 39,820 & 27,874 & 11,946\\
+\bottomrule
+\end{tabular*}}
+\note{The \href{https://github.com/Cynthia0209/Los-Angeles-Crime-Prediction/blob/a7398a5351cb31d1597d0bad34469d82a18f241d/initial_analysis_on_models_12_3.ipynb}{earlier 12-class notebook} used 220,117 test reports. Its XGBoost model scored 42.16\% accuracy, compared with 41.01\% for CatBoost, 40.60\% for Random Forest and 40.45\% for the tree. These are historical runs on a different target.}
+
+\sub{A3\quad Final three-class results}
+{\tbl
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Training} & Validation & \multicolumn{2}{c}{Test}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(l){5-6}
+Model & Accuracy & Macro F1 & Macro F1 & Accuracy & Macro F1\\
+\midrule
+Decision Tree & 67.12\% & .4677 & --- & 66.50\% & .4604\\
+Random Forest & 65.73\% & .4556 & .4539 & 65.75\% & .4560\\
+CatBoost & 69.01\% & .4828 & .4784 & 68.71\% & .4795\\
+\textbf{XGBoost} & 70.03\% & .4969 & .4839 & \hl{68.97\%} & \hl{.4854}\\
+\bottomrule
+\end{tabular*}}
+\note{We scored each refitted model on its training data. Validation shows the mean across three folds for each winning setting. We fixed the decision tree depth in advance.}
+
+\sub{A4\quad Which cases did XGBoost recover on the test set?}
+{\tbl
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Category & Recall (0--100\%) & Recall & Precision & F1\\
+\midrule
+Property and Financial & \makebox[100pt][l]{\barplot{81}} & .81 & .71 & .76\\
+Violent and Personal & \barplot{61} & .61 & .66 & .63\\
+Other & \barplot{4} & .04 & .68 & .07\\
+\bottomrule
+\end{tabular*}}
+\note{Class metrics are rounded to two decimals. The other three models each had .03 recall for Other Crimes.}
+
+\newpage
+\kicker{APPENDIX B\quad FOLLOW-UP EXPERIMENTS}
+\tit{Comparisons on the same validation folds}
+
+\sub{B1\quad What changes when we vary one part of the model?}
+{\tbl
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{All cases} & \multicolumn{3}{c}{Other Crimes}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+Inputs or change & Accuracy & Macro F1 & Precision & Recall & F1\\
+\midrule
+Majority class & 55.35\% & .2375 & .0000 & .0000 & .0000\\
+Time only & 55.34\% & .2408 & .0000 & .0000 & .0000\\
+Place only & 63.77\% & .4332 & .4291 & .0126 & .0244\\
+Victim only & 59.93\% & .3901 & .1637 & .0002 & .0004\\
+Time and place & 65.11\% & .4404 & .5274 & .0122 & .0238\\
+Time, place and age & 67.07\% & .4599 & .5957 & .0210 & .0406\\
+All except premise & 62.33\% & .4196 & .6213 & .0121 & .0236\\
+\midrule
+\textbf{All eight, unweighted} & \hl{68.84\%} & .4839 & .6334 & .0344 & .0652\\
+Recorded hour & 69.18\% & .4869 & .6411 & .0348 & .0660\\
+Shuffled hour & 68.80\% & .4831 & .6313 & .0335 & .0637\\
+Balanced class weights & 56.54\% & .4881 & .1240 & .5892 & .2049\\
+\bottomrule
+\end{tabular*}}
+\note{Each row averages three validation scores per metric. We assigned zero precision when a fold had no predictions for Other Crimes. We used inverse-frequency weights \(n/(3n_c)\) calculated from each fitting fold. Each of the last three rows changes only one aspect of the original model.}
+
+\sub{B2\quad Why we included a shuffled-hour control}
+{\tbl
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Training data} & \multicolumn{3}{c}{Validation accuracy by fold}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+Time input & Unique inputs & Mixed cases & 1 & 2 & 3\\
+\midrule
+Six-hour period & 417,089 & 88,409 & 68.98\% & 68.80\% & 68.74\%\\
+Recorded hour & 487,369 & 20,849 & 69.28\% & 69.15\% & 69.11\%\\
+Shuffled hour & 489,714 & 20,488 & 68.96\% & 68.73\% & 68.70\%\\
+\bottomrule
+\end{tabular*}}
+\note{We shuffled the training hours once within each time period using seed 42, without using labels. The control retains the period and its overall distribution of hours. We used a single permutation as a diagnostic check.}
+
+\sub{B3\quad Reproduction and limitations}
+{\small
+We used seed 42 for the stratified 70/30 split and three unshuffled stratified folds for tuning. We searched 1,296 XGBoost, 96 Random Forest and 9 CatBoost configurations. We held the selected XGBoost settings fixed in B1 and B2, using 200 trees, depth 8, learning rate 0.1, gamma 0.005, subsample 0.75, all columns and minimum child weight 3.
+
+We encoded categorical values as integers before the split. This exposed the vocabulary and imposed an order on some nominal fields. In a new evaluation we would fit encoders inside each fold and test on a later period with consistent reporting. We inspected the test set during the original model comparison and reused the tuning folds for these experiments. These results describe our sample and do not establish performance on future reports.}
+\end{document}
