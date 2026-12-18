@@ -31,82 +31,88 @@
 {\fontsize{11.5}{14}\selectfont IEOR 4523\quad Group 8\quad December 2026\par}}
 \vspace{4pt}
 \sub{Project goal}
-A theft in a parking lot and an assault at home each add one case to a patrol area's weekly count. We wanted to know how well the details of each incident could distinguish offense categories. We used eight fields describing time, place, and the victim to predict the category and checked each prediction against the recorded offense code.
+A theft in a parking lot and an assault at home each add one case to a patrol area's weekly count. We wanted to know how much the circumstances of a reported incident tell us about the offense. We used eight fields describing time, place, and the victim to classify each report, then checked our predictions against its primary offense code.
 
-We compared four models on 733,617 reports from the Los Angeles Police Department (LAPD). XGBoost classified 68.97\% of test cases correctly. That figure masked a large difference across categories. The model identified 81\% of property and financial crimes, 61\% of violent and personal crimes, and only 4\% of the cases we grouped under Other Crimes.
+We compared four models on 733,617 reports from the Los Angeles Police Department (LAPD). XGBoost classified 68.97\% of our test cases correctly. Its recall varied considerably across the three groups, from 81\% for Property and Financial Crimes to 61\% for Violent and Personal Crimes and just 4\% for Other Crimes.
 
 \sub{How we chose the question}
-Our first idea was to map how a woman's risk of experiencing a crime varied by age and location. The \href{https://catalog.data.gov/dataset/crime-data-from-2020-to-present}{City of Los Angeles dataset} gave us the number of reported incidents in each area. It could not tell us how many women of a given age visited that area or how long they spent there. A busy area could have more reports simply because more people pass through it. We kept the map to show where incidents were recorded and dropped the individual risk estimate.
+Our first idea was to map how a woman's risk of victimization varied by age and location. The \href{https://catalog.data.gov/dataset/crime-data-from-2020-to-present}{City of Los Angeles dataset} tells us where incidents occurred. It gives us no count of the women of each age who visited an area or how long they spent there. A busy area could have more reports simply because more people pass through it. We kept the map to describe recorded incidents and dropped the individual risk estimate.
 
-We also tried forecasting \href{https://github.com/Cynthia0209/Los-Angeles-Crime-Prediction/blob/a7398a5351cb31d1597d0bad34469d82a18f241d/weekly_crime_counts.csv}{weekly counts by patrol area} using the previous week's reports and a four-week moving average. This gave us a way to predict report volume, but the sharp drop in 2024 raised a concern about comparing counts across years (Figure A1).
-
-\sub{The 2024 reporting change}
-On March 7, 2024, LAPD began moving to a \href{https://catalog.data.gov/dataset/crime-data-from-2020-to-present}{new records management system}. The city now publishes offense and victim data separately under the National Incident-Based Reporting System (NIBRS). Our project uses the older file.
-
-We compared the same seven months in both years using the incident date. From June through December, our cleaned file contained 97,904 reports in 2023 and 26,688 in 2024. The mix of offenses also changed. Property and financial crimes fell from 51,302 to 24,117 records, yet their share rose from 52.4\% to 90.4\% because the other categories declined much more sharply.
-
-These figures describe the records available in the older file. We cannot separate changes in reporting coverage from changes in crime. We retained 2024 for the classification project, so our random split measures performance on this mix of reports. It leaves open how well the model would perform on the new system's data.
-
-\newpage
-\sectiontitle{Preparing the data and choosing the categories}
+We also tried forecasting \href{https://github.com/Cynthia0209/Los-Angeles-Crime-Prediction/blob/a7398a5351cb31d1597d0bad34469d82a18f241d/weekly_crime_counts.csv}{weekly counts by patrol area} using the previous week's reports and a four-week moving average. Weekly totals hid differences between individual cases, and a sharp drop in 2024 raised concerns about comparing counts over time (Figure A1).
 
 \sub{Which reports we kept}
-We started with 1,004,894 rows and 28 columns. We dropped the cross-street field and three secondary crime code fields because most entries were blank. We removed reports missing \textit{Crm Cd 1}, recorded victim sex or descent, or the premise code or description. We then filtered coordinates to a box around Los Angeles and kept recorded ages from 1 to 100. Table A1 shows the number of reports left after each step.
+We started with 1,004,894 rows and 28 columns. We dropped the sparsely populated cross-street field and three secondary offense codes. We required \textit{Crm Cd 1}, victim sex and descent, and the premise code and description. We then restricted coordinates to a box around Los Angeles and kept ages from 1 to 100 (Table A1).
 
-The two largest reductions came from the victim and premise checks (145,219 reports) and the age filter (123,885 reports). A missing or unusable age can occur when a report has no individual victim. Our cleaning choices may therefore have removed some kinds of offenses more often than others. We calculated the offense shares below using the retained sample.
+The victim and premise checks removed 145,219 reports. The age filter removed another 123,885. A report can lack a usable age when there is no individual victim, so these exclusions may have changed the mix of offenses in our sample.
 
-\sub{Patterns in the original descriptions}
-We found 138 offense descriptions. Simple assault alone accounted for 73,513 reports, while 51 descriptions had fewer than 100 cases each (Figure A2). We compared the most frequent offenses across settings before deciding how to group them.
-
-Burglary from a vehicle accounted for 29.0\% of parking-lot reports and 2.9\% of sidewalk reports. We also saw differences by age. Simple assault made up 15.9\% of reports involving victims aged 1--17 and 8.7\% of those involving victims aged 25--34 (Figures B2 and B3). These patterns gave us a reason to include both premise type and age in the model.
-
-\sub{From twelve categories to three}
-In our twelve-category analysis, XGBoost reached 42.16\% accuracy and a macro F1 of about 0.29. It identified 72\% of thefts from vehicles but only 2\% of robberies, even with 9,001 robberies in the test set (Figure C1). Time and place offer few clues about whether an offender used or threatened force, a key distinction between robbery and theft.
-
-We went back to the primary offense codes (\textit{Crm Cd}) and assigned each code to one group. Property and Financial Crimes made up 55.35\% of the sample, Violent and Personal Crimes 39.22\%, and Other Crimes 5.43\% (Table A2). The last group includes trespassing and violations of restraining orders.
-
-The broader categories came at a cost. For example, 44.6\% of burglaries from vehicles occurred between 6 p.m. and midnight, compared with 10.9\% of identity thefts (Figure B1). Our three-class model gets full credit for either offense if it predicts a property or financial crime. The earlier sample also differed slightly, so we cannot attribute the higher score to better modeling.
+\sub{The 2024 reporting change}
+LAPD began moving to a \href{https://catalog.data.gov/dataset/crime-data-from-2020-to-present}{new records management system} on March 7, 2024. In the older file we used, the number of retained reports for June through December fell from 97,904 in 2023 to 26,688 in 2024. The share of property and financial crimes rose from 52.4\% to 90.4\%. We therefore checked how much our accuracy depended on which reports appeared in the file (Appendix E).
 
 \newpage
-\sectiontitle{Model comparison and feature tests}
-\sub{Inputs and evaluation}
-We used the incident date and time to identify the season, whether the incident occurred on a weekend, and which of four six-hour periods it fell in. For location, we kept the patrol area and the type of premises. The last three inputs were victim age, recorded sex, and recorded descent. We excluded offense codes and descriptions because they directly reveal the target. We also left out case status, weapons, and details of the offender's actions.
+\sectiontitle{From 138 offense descriptions to three categories}
 
-We split the reports at random, keeping the class proportions nearly identical in the training set (513,531 reports) and test set (220,086 reports). A model that always predicted the largest category would get 55.35\% of cases right. For that reason, we tracked two measures.
+\sub{Why we first tried twelve categories}
+The 138 descriptions varied widely in frequency. Simple assault alone accounted for 73,513 reports (Figure A2). At the other extreme, 51 descriptions had fewer than 100 reports each. Together they accounted for only 1,151 of our 733,617 records. At a 30\% test share, that works out to about seven test cases per rare label on average. A single error could substantially change the recall estimate.
 
-\textit{Accuracy} gives the share of all reports classified correctly. The two largest groups account for nearly 95\% of cases, so they have the most influence on this score.
+Some distinctions also required details our model would never see. LAPD assigns separate codes to thefts from vehicles involving losses of \$950 or less and those above \$950. Time, location, and victim characteristics give us little basis for estimating the value of stolen property. In our twelve-class trial, we grouped both codes under Theft from Vehicle while keeping Vehicle Theft separate. This preserved the distinction between taking a car and taking something from it.
 
-\textit{Macro F1} gives each group equal weight. For each class, we combine precision and recall using their harmonic mean, then average the three F1 scores. We used this measure to choose model settings.
+\sub{What the twelve-class results told us}
+XGBoost achieved 42.16\% accuracy and a macro F1 of about 0.29. It identified 72\% of thefts from vehicles but only 2\% of robberies, even with 9,001 robberies in the test set (Figure C1). The low recall for such a common offense led us to examine which details were missing. Whether someone used or threatened force can distinguish robbery from theft, yet none of our eight fields describes that action.
 
-\sub{How the four models performed}
-We used a decision tree with a maximum depth of 12 as our baseline. We then ran \textit{GridSearchCV} on the same three training folds for Random Forest, CatBoost, and XGBoost. We compared 96, 9, and 1,296 parameter combinations, respectively. For each model, we refit the setting with the highest average validation macro F1 on all training reports.
+\sub{Why we settled on three}
+We wanted to retain a distinction between losses involving property or money and offenses involving violence or threats to a person. We reviewed the original codes again because the twelve groups did not always follow that distinction. For example, the earlier Other Theft group included false imprisonment. We moved that code to Violent and Personal Crimes.
 
-XGBoost led on the test set with 68.97\% accuracy and a macro F1 of 0.4854. CatBoost followed closely at 68.71\% and 0.4795. Tuning raised XGBoost accuracy by 0.45 percentage points. All four models identified only 3--4\% of Other Crimes (Tables C1--C3).
+\textit{Property and Financial Crimes} covered 58 codes (55.35\% of reports), including burglary, theft, and fraud. \textit{Violent and Personal Crimes} covered 47 codes (39.22\%), including assault, threats, and robbery. We assigned robbery here because of the use or threat of force.
 
-\sub{The contribution of premise type}
-We kept the selected XGBoost settings fixed and changed the inputs on the same three training folds. The following results are validation averages (Table D1). Time alone gave 55.34\% accuracy, essentially the majority baseline. Patrol area and premise type together reached 63.77\%.
+A two-way split along this boundary left no clear category for trespassing or violations of court orders. We kept those cases in \textit{Other Crimes}, a residual group of 33 codes and 39,820 reports (5.43\%). We checked that every code appeared in exactly one group. Table A2 gives the final counts.
 
-With all eight inputs, accuracy reached 68.84\%. Removing just the premise code reduced it to 62.33\%, even though we kept the patrol area. By comparison, adding recorded sex and descent to time, place, and age raised accuracy from 67.07\% to 68.84\%. This joint comparison leaves open how much each demographic field contributes on its own.
+Grouping sacrifices detail. Identity theft and burglary from a vehicle now receive the same label despite their different timing. We chose three classes to retain the distinction between property loss and personal harm while keeping all reports. The change in labels and the slight difference in samples mean that higher accuracy alone cannot establish that the model improved.
+
+\newpage
+\sectiontitle{Choosing the predictors and models}
+\sub{Why we used eight inputs}
+We excluded identifiers and fields that reveal the offense or case outcome. We also left out weapons and offender actions to isolate the contribution of context. We compared three groups of inputs using fixed XGBoost settings and the same validation folds (Table D1).
+
+\textit{Time.} Season, weekend status, and a six-hour interval capture recurring calendar and daily patterns. The evening interval accounted for 44.6\% of burglaries from vehicles but only 10.9\% of identity thefts (Figure B1). After grouping, time alone achieved 55.34\% validation accuracy, about the same as always choosing the largest class.
+
+\textit{Place.} Patrol area identifies one of 21 LAPD areas. Premise type distinguishes settings within it. Burglary from a vehicle made up 29.0\% of parking-lot reports versus 2.9\% of sidewalk reports (Figure B2). Removing premise type while keeping the other seven inputs lowered validation accuracy from 68.84\% to 62.33\%.
+
+\textit{Victim characteristics.} Simple assault accounted for 15.9\% of reports for ages 1--17 and 8.7\% for ages 25--34 (Figure B3). Adding age to time and place raised accuracy from 65.11\% to 67.07\%. We added recorded sex and descent to see how much these sensitive fields contributed beyond age and setting. Together they raised accuracy to 68.84\%. This comparison does not tell us whether we need both.
+
+\sub{Why we compared four tree models}
+We chose trees because the same hour may mean different things in a home and a parking lot. A tree can split on premise type first and then learn different time rules for each setting.
+
+A depth-12 \textit{Decision Tree} gave us one set of rules to inspect. \textit{Random Forest} let us test whether averaging trees trained on different samples and feature subsets would make those rules more reliable.
+
+Boosting adds trees to correct earlier predictions. \textit{XGBoost} can split different branches on different features. \textit{CatBoost} used the same split across a given level of each tree. This gave us a more constrained tree structure to compare. All four models used the same integer-coded inputs, so we did not test CatBoost's native categorical encoding.
+
+\sub{Evaluation}
+We reserved 30\% of reports for testing, preserving class shares. We used three-fold \textit{GridSearchCV} on the training set to compare 96 Random Forest, 9 CatBoost, and 1,296 XGBoost settings. We selected by macro F1 to give each class equal weight.
+
+The tuned forest trailed the single tree on accuracy (65.75\% vs.\ 66.50\%). XGBoost led CatBoost narrowly on accuracy (68.97\% vs.\ 68.71\%) and macro F1 (0.4854 vs.\ 0.4795). All four identified at most 4\% of Other Crimes (Tables C1--C3).
 
 \newpage
 \sectiontitle{Understanding the classification errors}
 \sub{Different offenses with the same eight inputs}
-We looked for reports with identical inputs and different labels. Six cases in Wilshire, for example, occurred on weekday afternoons in the fall at multi-unit residences. All six had the same recorded victim age, sex, and descent. Two cases belonged to each of our three groups. A model that assigns the same label to identical inputs could classify at most two of the six correctly.
+Six training reports from multi-unit residences in Wilshire had identical values for all eight inputs, including the time period and victim characteristics. Two belonged to each of our three groups. A classifier that gives the same answer for identical inputs could get at most two of the six right.
 
-We repeated this check across the training set. We grouped reports by their eight inputs and counted how many times each label appeared. Of 417,089 distinct combinations, 32,745 had more than one label. Those combinations covered 17.22\% of training reports. The share was highest for Other Crimes at 35.45\%, compared with 19.00\% for Violent and Personal Crimes and 14.17\% for Property and Financial Crimes.
-
-Even if we assigned every combination its most frequent label, we would still miss 37,104 training cases. We calculated this by subtracting the largest class count in each group from its total and summing the differences. This gives a lower bound on errors for these particular records. It cannot tell us the best possible accuracy on new reports.
+We grouped all training reports by their eight inputs. Of 417,089 distinct combinations, 32,745 had more than one label. They covered 17.22\% of reports overall and 35.45\% of Other Crimes. Even assigning the most common label to each combination would leave 37,104 errors. We found this by subtracting the largest class count from each group's total, then adding the differences. This bound applies only to these training records.
 
 \sub{Testing a more precise time of day}
-When we replaced six-hour periods with the recorded hour, the share of reports with conflicting labels dropped from 17.22\% to 4.06\%. We suspected that splitting the day into more intervals simply made identical records harder to find.
+Replacing six-hour periods with recorded hours reduced the share of reports with conflicting labels from 17.22\% to 4.06\%. We suspected this happened partly because the extra time values made identical records harder to find.
 
-To check, we shuffled the hours within each six-hour period. An afternoon case still received an afternoon hour, but the hour came from a random report in that period. The share of conflicting records fell to 3.99\% even with shuffled hours. The real hour did improve validation accuracy in each fold, but its average advantage over shuffled hours was only 0.38 percentage points (Table D2).
+We shuffled the hours within each period. An afternoon case still received an afternoon hour, but the hour came from a random report in that period. The share fell to 3.99\% even with shuffled hours. The real hour did improve validation accuracy in each fold, but its average advantage over shuffled hours was only 0.38 percentage points (Table D2).
 
 \sub{The cost of identifying more Other Crimes}
 We gave each class equal total weight during training. Recall for Other Crimes rose from 3.44\% to 58.92\%, while precision fell from 63.34\% to 12.40\%. Roughly seven out of eight reports flagged as Other were false positives. Macro F1 rose from 0.4839 to 0.4881, and overall accuracy fell from 68.84\% to 56.54\% (Figure D1).
 
+\sub{Why the higher 2024 accuracy was misleading}
+We fit a separate XGBoost model on reports available through 2022 and kept it fixed. For June through December, its accuracy was 67.36\% in 2023 and 75.56\% in 2024. Yet recall for violent and personal crimes fell from 63.78\% to 49.06\%.
+
+We recalculated 2024 accuracy using the 2023 share of each class. The score fell to 62.52\%, below the 2023 result. The apparent gain came from the shift toward the class our model recognized best. The result held when we limited both years to incidents reported within 30 days (Appendix E).
+
 \sub{Conclusion}
-Premise type helped us classify reports more than a finer time scale did. For Other Crimes, we would next examine missed cases by offense, starting with trespassing and restraining-order violations. Given the 2024 reporting change, we would also repeat the analysis using only 2020--2023 reports to see how sensitive our results are to the shift in the mix of cases.
+Knowing the type of premises helped us distinguish broad offense groups. The year-by-year comparison showed why we also need to track recall for each group. In 2024, accuracy rose even as the model missed about half of the violent and personal crimes in the file.
 \endgroup
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{2pt}
@@ -409,7 +415,7 @@ CatBoost & 69.01\% & .4828 & .4784 & 68.71\% & .4795\\
 \toprule
 Class & Decision Tree & Random Forest & CatBoost & XGBoost\\
 \midrule
-Property and Financial & .68 / .82 / .74 & .68 / .80 / .73 & .70 / .81 / .75 & .71 / .81 / .76\\
+Property and Financial & .68 / .82 / .74 & .68 / .80 / .73 & .71 / .81 / .75 & .71 / .81 / .76\\
 Violent and Personal & .64 / .53 / .58 & .62 / .55 / .58 & .66 / .60 / .63 & .66 / .61 / .63\\
 Other Crimes & .61 / .03 / .06 & .71 / .03 / .05 & .71 / .03 / .06 & .68 / .04 / .07\\
 \bottomrule
@@ -492,4 +498,58 @@ Shuffled hour & 489,714 & 20,488 & 68.96\% & 68.73\% & 68.70\%\\
 
 \medskip
 \note{\textit{Reproducibility.} We used seed 42 for the split and three stratified folds without shuffling. Encoding before the split exposed the full set of categories and imposed an ordering on nominal inputs. A future evaluation should fit encoders within each fold. All experiments here used training records exclusively.}
+
+\app{Appendix E\quad Accuracy and the changing mix of cases}
+We used the original XGBoost settings from before tuning. We fit one model on 480,739 incidents that occurred and were reported by December 31, 2022. We learned category codes from those reports alone. The comparison rule always predicts the most frequent training class, Property and Financial Crimes. Neither model was updated in 2023 or 2024.
+
+\capline{Figure E1}{June--December accuracy under three scoring comparisons}
+\noindent\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={font=\plotfont,inner sep=1pt}]
+\foreach \p in {0,25,50,75,100}{
+  \draw[grid,line width=.35pt] (141+2.8*\p,1)--(141+2.8*\p,-126);
+  \node[below] at (141+2.8*\p,-129) {\p\%};
+}
+\fill[steel] (208,17) rectangle (218,24);
+\node[anchor=west] at (222,20.5) {2023};
+\fill[warm] (281,17) rectangle (291,24);
+\node[anchor=west] at (295,20.5) {2024};
+\foreach \y/\name/\a/\b in {-10/Always predict property/52.40/90.37,-55/XGBoost as observed/67.36/75.56,-100/XGBoost at 2023 shares/67.36/62.52}{
+  \node[anchor=west] at (0,\y-7) {\name};
+  \fill[steel] (141,\y-5) rectangle (141+2.8*\a,\y+5);
+  \fill[warm] (141,\y-19) rectangle (141+2.8*\b,\y-9);
+  \node[anchor=west] at (145+2.8*\a,\y) {\a\%};
+  \node[anchor=west] at (145+2.8*\b,\y-14) {\b\%};
+}
+\end{tikzpicture}
+
+\capline{Table E1}{Results for the same calendar months in each year}
+{\tbl
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & &\multicolumn{2}{c}{Accuracy}&\multicolumn{2}{c}{Macro F1}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Period & Reports & XGBoost & Fixed guess & XGBoost & Fixed guess\\
+\midrule
+Jan--Feb 2023 & 28,998 & 68.33\% & 59.15\% & .4578 & .2478\\
+Jan--Feb 2024 & 24,994 & 67.79\% & 53.60\% & .4597 & .2327\\
+Jun--Dec 2023 & 97,904 & 67.36\% & 52.40\% & .4605 & .2292\\
+Jun--Dec 2024 & 26,688 & 75.56\% & 90.37\% & .3607 & .3165\\
+\bottomrule
+\end{tabular*}}
+\note{We grouped reports by occurrence date. January and February precede the March 2024 transition. We left March through May out of both years. The later comparison uses the same older LAPD file throughout.}
+
+\capline{Table E2}{Components of June--December accuracy}
+{\tbl
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Category & 2023 share & 2024 share & 2023 recall & 2024 recall\\
+\midrule
+Property and Financial Crimes & 52.40\% & 90.37\% & 77.43\% & 80.03\%\\
+Violent and Personal Crimes & 41.96\% & 6.61\% & 63.78\% & 49.06\%\\
+Other Crimes & 5.64\% & 3.03\% & 0.38\% & 0.00\%\\
+\bottomrule
+\end{tabular*}}
+\note{Accuracy is the sum of each class's share multiplied by its recall. To keep the case mix constant, we multiplied the 2023 shares by the 2024 recalls using unrounded values. This changes the score without changing any prediction.}
+
+\capline{Reporting delay}{Cases reported within 30 days of occurrence}
+Restricting both years to the same delay window left 92,583 reports in 2023 and 25,417 in 2024. Accuracy rose from 66.93\% to 75.55\% as observed, but fell to 62.34\% using the restricted 2023 shares. We cannot determine from this file how much of the shift came from reporting coverage, recording practices, or actual changes in crime.
 \end{document}
