@@ -1,124 +1,116 @@
-% Compile with pdfLaTeX. All tables and figures are contained in this file.
+% Compile with pdfLaTeX. Tables and vector figures are self-contained.
 \documentclass[11pt,letterpaper]{article}
-\usepackage[letterpaper,left=0.99in,right=0.99in,top=1.03in,bottom=1in,headheight=24pt,headsep=21pt,footskip=31pt]{geometry}
+\usepackage[letterpaper,left=1in,right=1in,top=1.02in,bottom=1in,headheight=19pt,headsep=18pt,footskip=32pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext,newtxmath}
-\usepackage{microtype,booktabs,tabularx,fancyhdr,xcolor}
-\definecolor{ink}{HTML}{172C40}
-\definecolor{accent}{HTML}{11685E}
-\definecolor{slate}{HTML}{496076}
-\definecolor{line}{HTML}{C3D0D4}
-\definecolor{pale}{HTML}{E9F2F0}
-\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={How Predictable Is Crime Type?},pdfauthor={IEOR 4523 Group 8}]{hyperref}
-\fancyhf{}
-\pagestyle{fancy}
-\fancyhead[L]{\small\sffamily\bfseries\color{ink}IEOR 4523\quad /\quad GROUP 8}
-\fancyhead[R]{\small\sffamily\color{slate}LOS ANGELES\quad 2020--2024}
-\fancyfoot[L]{\small\sffamily\color{slate}How Predictable Is Crime Type?}
-\fancyfoot[R]{\small\sffamily\bfseries\color{accent}\thepage}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height 0.6pt\hfill}}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt}
-\setlength{\emergencystretch}{1.6em}
-\linespread{1.15}
+\usepackage{microtype,booktabs,fancyhdr,xcolor,tikz}
+\definecolor{navy}{HTML}{193954}
+\definecolor{steel}{HTML}{335F82}
+\definecolor{warm}{HTML}{A34823}
+\definecolor{muted}{HTML}{455565}
+\definecolor{grid}{HTML}{CFD8DF}
+\usepackage[colorlinks=true,urlcolor=steel,linkcolor=navy,pdftitle={Crime Classification in Los Angeles, 2020--2024},pdfauthor={IEOR 4523 Group 8}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.3em}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancyhead[L]{\small\itshape Crime Classification in Los Angeles}
+\fancyhead[R]{\small IEOR 4523 \enspace $\cdot$ \enspace Group 8}
+\fancyfoot[C]{\small\thepage}
 \raggedbottom
-\newcommand{\kicker}[1]{{\noindent\sffamily\bfseries\small\color{accent}#1\par}}
-\newcommand{\tit}[1]{{\noindent\sffamily\bfseries\fontsize{23}{26}\selectfont #1\par}\vspace{2pt}}
-\newcommand{\sub}[1]{\par\vspace{6pt}{\noindent\sffamily\bfseries\large\color{ink}#1\par}\nobreak\vspace{-3pt}}
-\newcommand{\note}[1]{\par{\sffamily\small\color{slate}#1\par}}
-\newcommand{\hl}[1]{\textcolor{accent}{\textbf{#1}}}
-\newcommand{\tbl}{\sffamily\small\renewcommand{\arraystretch}{1.14}\setlength{\tabcolsep}{4pt}}
-\newcommand{\barplot}[1]{\textcolor{accent}{\rule{#1pt}{6pt}}}
+\newcommand{\sectiontitle}[1]{\par\addvspace{10pt}{\noindent\fontsize{16}{18}\selectfont\bfseries #1\par}\nobreak\vspace{4pt}\noindent\ignorespaces}
+\newcommand{\sub}[1]{\par\addvspace{9pt}{\noindent\fontsize{12.5}{15}\selectfont\bfseries #1\par}\nobreak\vspace{1pt}\noindent\ignorespaces}
+\newcommand{\app}[1]{\newpage{\noindent\fontsize{17}{20}\selectfont\bfseries #1\par}\vspace{4pt}}
+\newcommand{\capline}[2]{\par\addvspace{8pt}{\noindent\bfseries #1.\enspace #2\par}\nobreak\vspace{4pt}}
+\newcommand{\note}[1]{\par\smallskip{\noindent\fontsize{9.8}{11.7}\selectfont\color{muted}#1\par}}
+\newcommand{\tbl}{\fontsize{10.3}{12.3}\selectfont\renewcommand{\arraystretch}{1.07}\setlength{\tabcolsep}{4pt}}
+\newcommand{\plotfont}{\sffamily\fontsize{9.3}{11.2}\selectfont}
 \begin{document}
-\color{ink}
-\fontsize{11.7}{13.9}\selectfont
-\kicker{01\quad RESEARCH QUESTION}
-{\sffamily\bfseries\fontsize{29}{32}\selectfont How Predictable Is Crime Type?\par}
-{\large\color{slate}What eight fields in an LAPD report can tell us about an incident\par}
+\thispagestyle{plain}
+\fontsize{11.7}{16.15}\selectfont
+{\centering
+{\fontsize{21.5}{25}\selectfont\bfseries Crime Classification in Los Angeles, 2020--2024\par}
 \vspace{4pt}
+{\fontsize{14}{18}\selectfont\itshape Predictive Value of Incident Context and Victim Characteristics\par}
+\vspace{7pt}
+IEOR 4523 \enspace $\cdot$ \enspace Group 8 \enspace $\cdot$ \enspace December 2026\par}
+\vspace{10pt}
+{\leftskip=12pt\rightskip=12pt\fontsize{10.7}{13.7}\selectfont
+\noindent\textbf{Abstract.}
+We examined the extent to which eight contextual and demographic variables distinguish three categories of offenses in 733,617 Los Angeles Police Department (LAPD) reports. XGBoost achieved 68.97\% test accuracy and a macro F1 of 0.4854. The model identified 81\% of property and financial offenses but only 4\% of reports in the residual category, Other Crimes. In cross-validation, removing premise type reduced accuracy by 6.50 percentage points. Replacing six-hour intervals with the recorded hour improved accuracy by 0.34 points. The proportion of reports with identical predictors and conflicting labels fell from 17.22\% to 4.06\% with recorded hours and to 3.99\% with shuffled hours. Class weighting raised validation recall for Other Crimes from 3.44\% to 58.92\%, while precision fell from 63.34\% to 12.40\%.\par}
 
-Six reports in our training data looked identical to our classifier. Each described a weekday afternoon in the fall at a multi-unit residence in Wilshire. All six listed the victim as a 34-year-old woman and recorded the same descent code. Two reports described property or financial crimes, two involved violent or personal crimes, and two fell under Other Crimes. A classifier that gives the same answer for identical inputs could get at most two of these six right.
+\sectiontitle{1\quad Research objective and scope}
+A count of incidents in a patrol area gives little indication of its offense composition. Two locations with similar totals may differ in the proportion of reports involving theft, assault, or a violation of a court order. We studied whether incident-level records capture these differences and whether the relationships observed for specific offenses persist under a broader classification.
 
-We deliberately chose this three-way tie from the training data to see what our model could distinguish. The example led us back to our central question. \textbf{How much can we infer about a reported offense from when and where it happened and the recorded characteristics of the victim?} We also wanted to know which distinctions disappeared when we simplified the data.
+We initially aimed to estimate how a woman's risk of victimization varied with age and location. The \href{https://catalog.data.gov/dataset/crime-data-from-2020-to-present}{City of Los Angeles incident file} records reported offenses. It contains neither the number of people present in each area nor the time they spent there. Without those exposure measures, differences in report counts cannot distinguish a difference in individual risk from a difference in the number of visitors.
 
-\sub{Why we changed our original question}
-We initially wanted to map the probability that a woman of a given age would experience a crime in different parts of Los Angeles. A row in the City of Los Angeles \href{https://catalog.data.gov/dataset/crime-data-from-2020-to-present}{crime dataset} describes a reported incident. We had no records of comparable visits during which nothing happened, or even a count of how many people of that age spent time in each area. A busy area could have more reports simply because more people passed through it. We could map reports, but we lacked the denominator for an individual risk estimate.
+We next examined \href{https://github.com/Cynthia0209/Los-Angeles-Crime-Prediction/blob/a7398a5351cb31d1597d0bad34469d82a18f241d/weekly_crime_counts.csv}{weekly counts by patrol area}, using the preceding week's reports and a four-week moving average as predictors. Aggregation preserved local trends but removed the relationship between each offense and its immediate setting. Changes in reporting coverage also complicated comparisons over time. LAPD began a \href{https://www.lapdonline.org/newsroom/lapd-transitions-to-new-records-management-system-nr24089cm/}{phased change of records management systems} in March 2024. The decline in the legacy series during that period therefore warrants caution (Figure A1).
 
-We then aggregated incidents by \href{https://github.com/Cynthia0209/Los-Angeles-Crime-Prediction/blob/a7398a5351cb31d1597d0bad34469d82a18f241d/weekly_crime_counts.csv}{patrol area and week}. We tried using the previous week's reports and a four-week moving average to forecast counts. This gave us a measurable outcome, but collapsed the differences between individual incidents. We also saw a sharp drop in the legacy export in 2024. LAPD \href{https://www.lapdonline.org/newsroom/lapd-transitions-to-new-records-management-system-nr24089cm/}{began changing reporting systems} on March 7, so we could not safely interpret that drop as a change in crime alone.
-
-\sub{A question we could check against the records}
-The LAPD file contains both a description of the setting and a code for the offense. We could use those two parts of the same report to study how much a map of incidents leaves out. We hid the offense code and asked how closely we could recover its broad category from context alone. This let us check our predictions against a recorded answer and study which details mattered. Across 220,086 test reports, our best model classified \hl{68.97\%} correctly, yet identified only about \hl{4\%} of Other Crimes. That gap led us to examine both the inputs and the way we scored the model.
-
-\newpage
-\kicker{02\quad DATA AND TARGET DESIGN}
-\tit{What did we lose by grouping offenses?}
-
-Our original export had 1,004,894 rows and 28 columns. We removed four sparsely populated fields, excluded reports missing Crm Cd 1 or key victim and premise fields, and kept coordinates within a broad Los Angeles bounding box. We kept victim ages from 1 to 100. These steps left \textbf{733,617 reports} with occurrence dates from 2020 through 2024.
-
-The age filter alone removed 123,885 records. A report with no usable victim age can still describe a real crime. For example, some property crimes may have no individual victim whose age can be recorded. Our results apply to the retained reports, and the cleaning rules could have changed the mix of offenses. Appendix A shows the sample after each step.
-
-\sub{What the original descriptions revealed}
-We found 138 offense descriptions, 51 with fewer than 100 observations each. Even common offenses differed markedly by setting. Burglary from a vehicle accounted for 29.0\% of parking-lot reports and 2.9\% of sidewalk reports. Time also seemed promising. Of all recorded burglaries from vehicles, 44.6\% occurred between 6 p.m. and midnight, compared with 10.9\% of identity thefts.
-
-These two offenses eventually received the same broad label. A feature can help distinguish specific offenses and still contribute little to our final task. We needed to test the predictors again after grouping the labels.
-
-\sub{Why we moved from twelve categories to three}
-In an earlier version we grouped codes into twelve categories. XGBoost achieved 42.16\% accuracy and a macro F1 of about 0.29. It recovered 72\% of thefts from vehicles but only 2\% of robberies, despite 9,001 robberies in that test set. Sample size alone seemed an incomplete explanation. The use or threat of force can distinguish robbery from theft, yet none of our eight fields describes what the offender did.
-
-We grouped the primary codes by the harm described. We separated offenses involving property or financial loss from those involving harm or threats to a person. We used a third group for the remaining codes. Property and Financial Crimes accounted for 55.35\% of retained reports, Violent and Personal Crimes for 39.22\%, and Other Crimes for 5.43\%. We checked that every observed code had exactly one assignment. The last group includes trespassing and violations of restraining orders, behaviors that can occur in very different settings.
-
-The broader task gives up detail. A model can confuse identity theft with burglary and still receive full credit. The earlier version also used a slightly different sample. We therefore treat its results as evidence of how our question evolved, and compare models only within the same task.
+The incident records offered a more direct way to examine the relationship between setting and offense type. Each record contains a primary offense code and a separate description of the circumstances. We used the code to construct the outcome and restricted the predictors to time, place, and recorded victim characteristics. Formally, the quantity of interest is \(P(Y=c\mid X=x, S=1)\), where \(Y\) denotes offense category, \(X\) the eight predictors, and \(S=1\) inclusion in the analytic sample. We assessed how accurately the models could distinguish categories and how sensitive the results were to the choice of time interval.
 
 \newpage
-\kicker{03\quad MODELING AND EVALUATION}
-\tit{Which inputs helped us classify a report?}
+\sectiontitle{2\quad Data preparation and outcome definition}
+\sub{2.1\quad Sample selection}
+The original export contained 1,004,894 reports and 28 fields. We removed three secondary crime code fields and the cross-street field because they were sparsely populated. We excluded records missing \textit{Crm Cd 1}, recorded sex or descent, or either of the two premise fields. We then applied a geographic bounding box and restricted recorded victim ages to 1--100 years. The resulting sample contained 733,617 reports with occurrence dates from January 2020 through December 2024 (Table A1).
 
-We built three time features from the date and clock time of each incident. We used season, a weekend indicator, and one of four six-hour periods. We represented place with the patrol area and the premise code, which distinguishes settings such as parking lots and homes. The remaining fields were the victim's age, recorded sex, and recorded descent. We excluded offense codes and descriptions because they define the answer. We also left out case status, weapon details, and police codes describing the incident.
+Two restrictions account for almost all exclusions. Missing victim or premise information removed 145,219 reports, and the age restriction removed a further 123,885. The latter rule may disproportionately exclude offenses for which the report identifies no individual victim. Consequently, the class proportions in Table A2 describe the retained sample. We cannot assume that the excluded records follow the same distribution.
 
-\sub{How we compared the models}
-We used a stratified random split with 513,531 training and 220,086 test reports. Always predicting Property and Financial Crimes would already classify 55.35\% correctly. Accuracy tells us the share of all reports we classified correctly, but the largest class drives much of that number. We also calculated F1 from precision and recall for each class and averaged the three scores equally to obtain macro F1.
+\sub{2.2\quad Variation across offense descriptions}
+The sample contained 138 distinct offense descriptions. Fifty-one appeared fewer than 100 times. At the other extreme, simple assault alone accounted for 73,513 reports (Figure A2). The more frequent offenses also differed in their distributions across time and place. Burglary from a vehicle accounted for 29.0\% of parking-lot reports and 2.9\% of sidewalk reports. Among reports involving victims aged 1--17, 15.9\% concerned simple assault, compared with 8.7\% among those aged 25--34 (Figures B2 and B3).
 
-We used a depth-12 decision tree as a baseline. For Random Forest, CatBoost, and XGBoost, we selected the highest mean macro F1 over the same three stratified training folds. XGBoost's grid contained 1,296 combinations. Its selected model achieved 0.4839 in validation and 0.4854 on the test set. Test accuracy rose from 68.52\% before tuning to 68.97\% afterward. CatBoost finished just 0.26 percentage points behind in accuracy. All four models recovered at most 4\% of Other Crimes (Appendix A).
+\sub{2.3\quad Choice of classification level}
+We first evaluated a twelve-category specification. XGBoost achieved 42.16\% accuracy and a macro F1 of approximately 0.29. Recall ranged from 72\% for theft from a vehicle to 2\% for robbery, despite 9,001 robbery observations in the earlier test set (Figure C1). The distinction between theft and robbery can depend on the use or threat of force, a detail absent from our predictors.
 
-\sub{What if we remove the premise code?}
-We kept the selected XGBoost settings fixed and trained it again on different subsets of inputs. All comparisons from here on use the three training folds. We kept the original test comparison unchanged. We report the mean of the three validation scores for each experiment in Appendix B.
+We subsequently mapped each observed primary offense code (\textit{Crm Cd}) to exactly one of three categories. We grouped property and financial offenses together, assigned offenses involving personal harm or threats to a second group, and retained the remaining codes as \textit{Other Crimes}. This residual group includes both trespassing and violations of restraining orders.
 
-Time alone gave 55.34\% accuracy, almost identical to always picking the largest group. Area and premise together reached 63.77\%. Removing only the premise code from the full model lowered accuracy from \hl{68.84\% to 62.33\%}. Knowing the kind of place where a report originated added information even when the model already knew the patrol area.
-
-With time, place, and age we reached 67.07\%. Adding recorded sex and descent together brought accuracy to 68.84\%. This comparison measures their joint contribution under one encoding. It cannot tell us whether either field is necessary on its own or whether errors are evenly distributed across demographic groups.
+Grouping also removed distinctions for which the data contained useful information. For example, 44.6\% of burglaries from vehicles occurred between 6 p.m. and midnight, compared with 10.9\% of identity thefts (Figure B1). Both now share a label. Because the earlier analysis also used a slightly different sample, the difference in accuracy across specifications cannot isolate the effect of regrouping.
 
 \newpage
-\kicker{04\quad ERROR ANALYSIS AND CONCLUSIONS}
-\tit{Why did the model miss Other Crimes?}
+\sectiontitle{3\quad Model specification and evaluation}
+\sub{3.1\quad Predictors and validation design}
+We derived season, a weekend indicator, and a six-hour interval from the recorded occurrence date and time. Patrol area and premise code represented different levels of location detail. The former identifies one of 21 police areas, while the latter distinguishes settings such as streets, parking lots, and residential buildings. The remaining predictors were victim age, recorded sex, and recorded descent. We excluded offense codes and descriptions to prevent direct disclosure of the outcome. We also omitted case status, weapon information, and codes describing the offender's actions.
 
-We considered two explanations. The inputs might leave different offenses looking alike. The model might also favor the larger classes when the evidence is uncertain. We tested these ideas separately.
+A stratified random split allocated 513,531 reports to training and 220,086 to testing. The majority class accounted for 55.35\% of reports, so a classifier predicting that category for every observation would achieve 55.35\% accuracy. To give each class equal influence on model selection, we used macro F1, the arithmetic mean of the three class-specific F1 scores. For each class, F1 is the harmonic mean of precision and recall.
 
-\sub{Identical inputs can hide different offenses}
-We grouped training reports by all eight inputs. Of 417,089 distinct combinations, 32,745 appeared with multiple labels. These mixed groups contained 88,409 reports, or 17.22\% of the training set. The share reached 35.45\% among Other Crimes, compared with 14.17\% among Property and Financial Crimes.
+We fixed the maximum depth of the baseline decision tree at 12. For Random Forest, CatBoost, and XGBoost, we used \textit{GridSearchCV} to evaluate 96, 9, and 1,296 parameter combinations, respectively. Each search used the same three stratified training folds. We selected the combination with the highest mean macro F1 for each algorithm and refit it on the entire training set.
 
-For each combination \(x\), we counted the cases with each label \(c\). Even a rule that memorized the most common label in every group would miss
+\sub{3.2\quad Test performance}
+XGBoost achieved the highest test accuracy (68.97\%) and macro F1 (0.4854), followed by CatBoost (68.71\% and 0.4795). Tuning increased XGBoost accuracy by 0.45 percentage points relative to its initial specification. Its training and test macro F1 scores differed by 0.0115. All four models exhibited low recall for \textit{Other Crimes}, ranging from 3\% to 4\% (Tables C1 and C2). Table C3 lists the selected parameters.
+
+\sub{3.3\quad Feature ablation}
+To assess the contribution of individual inputs, we held the selected XGBoost parameters fixed and varied the predictors on the same training folds (Table D1). Time variables alone yielded 55.34\% validation accuracy. Patrol area and premise type together yielded 63.77\%. Removing only the premise code from the full model reduced accuracy from 68.84\% to 62.33\%, even though patrol area remained available.
+
+The model based on time, place, and age achieved 67.07\% accuracy. Adding recorded sex and descent together increased accuracy to 68.84\%. This comparison measures their joint predictive contribution under the chosen encoding. It does not identify the separate contribution of either field or establish comparable error rates across demographic groups.
+
+\newpage
+\sectiontitle{4\quad Error analysis and interpretation}
+\sub{4.1\quad Identical predictors and conflicting labels}
+We grouped the training observations by their eight predictor values. Of 417,089 distinct profiles, 32,745 contained reports from more than one class. These profiles accounted for 17.22\% of training reports. The proportion varied across classes, from 14.17\% for Property and Financial Crimes to 19.00\% for Violent and Personal Crimes and 35.45\% for Other Crimes.
+
+For example, six reports from multi-unit residences in Wilshire shared the same demographic values, season, weekday indicator, and afternoon interval. Each of the three classes occurred twice. Any deterministic classifier using these inputs would misclassify at least four of the six. More generally, let \(n_{xc}\) denote the number of training reports with profile \(x\) and label \(c\), and let \(n_x=\sum_c n_{xc}\). Assigning the most frequent label to each profile gives the minimum number of errors on these records,
 \[
-  \sum_x \bigl(n_x-\max_c n_{x,c}\bigr) = 37{,}104
+ E_{\min}=\sum_x\left(n_x-\max_c n_{xc}\right)=37{,}104.
 \]
-training reports. This calculation describes ambiguity in the observed sample. It cannot establish a ceiling on accuracy for new reports or explain every error.
+This bound applies to the observed training sample. It does not estimate the minimum error rate on future reports.
 
-\sub{A check that changed our interpretation}
-We suspected that grouping times into six-hour periods had erased useful distinctions. Replacing periods with the recorded hour reduced the share of reports in mixed groups to \hl{4.06\%}. Then we shuffled the hours within each period. With the link between an incident and its exact hour broken, the share fell even further, to \hl{3.99\%}.
+\sub{4.2\quad Time resolution and permutation control}
+Replacing six-hour intervals with recorded hours reduced the share of reports in profiles with conflicting labels from 17.22\% to 4.06\%. To assess how much of this decline resulted simply from creating more profiles, we randomly permuted hours within each interval. This preserved the time interval for every report and the marginal distribution of hours within it. The corresponding share fell to 3.99\% even with shuffled hours.
 
-Giving the model more possible input combinations made exact matches rarer. The real hour still beat the shuffled hour in all three folds, but the mean accuracy gap was only 0.38 percentage points. The fall in mixed groups had overstated the practical value of finer timing.
+The recorded hour outperformed the shuffled hour in all three folds, with a mean accuracy advantage of 0.38 percentage points (Table D2). Finer time resolution therefore contributed modest predictive information. The reduction in identical profiles alone would have suggested a much larger benefit.
 
-\sub{What it cost to recover more cases}
-We gave each class equal total weight within each fitting fold. Other Crimes recall rose from 3.44\% to 58.92\%, while precision fell from 63.34\% to 12.40\%. About seven of every eight cases flagged as Other were false positives. Macro F1 rose slightly, from 0.4839 to 0.4881, while accuracy fell to 56.54\%.
+\sub{4.3\quad Class weighting}
+With inverse-frequency weights, recall for Other Crimes increased from 3.44\% to 58.92\%, while precision fell from 63.34\% to 12.40\% (Figure D1). Macro F1 increased from 0.4839 to 0.4881. Overall accuracy fell to 56.54\%. This small change in macro F1 conceals a substantial increase in false positives.
 
-Knowing the type of place helped us classify reports much more than knowing the exact hour. Even with this useful context, none of our models achieved both high precision and high recall for Other Crimes. We would next measure recall separately for restraining-order violations and trespassing, the two most common offenses in this group.
+\sub{4.4\quad Conclusions}
+Premise type contributed more to broad offense classification than finer time resolution. The low recall for Other Crimes reflected, in part, the weight assigned to errors in this class. Further analysis should estimate recall separately for trespassing and restraining-order violations, its two most frequent offenses. Because we reused the tuning folds, these comparisons remain exploratory. Evaluation on a later period with consistent reporting coverage would test whether the findings persist over time.
 
-\newpage
-\linespread{1.035}\small
-\setlength{\parskip}{4pt}
-\kicker{APPENDIX A\quad DATA AND ORIGINAL MODEL RESULTS}
-\tit{From the raw export to the test set}
 
-\sub{A1\quad Which records entered the analysis?}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\fontsize{11}{13}\selectfont
+\app{Appendix A\quad Sample construction and report volume}
+\capline{Table A1}{Sample size after successive exclusion criteria}
 {\tbl
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
 \toprule
@@ -131,9 +123,9 @@ Apply latitude and longitude bounds & 857,502 & 2,162\\
 Keep victim ages 1--100 & \textbf{733,617} & 123,885\\
 \bottomrule
 \end{tabular*}}
-\note{We dropped Crm Cd 2--4 and Cross Street. Our coordinate bounds were 33.7--34.4 degrees north and 118.1--118.7 degrees west. We used Crm Cd for the target mapping.}
+\note{Geographic limits were 33.7--34.4 degrees north and 118.1--118.7 degrees west.}
 
-\sub{A2\quad The task changed between versions}
+\capline{Table A2}{Class frequencies in the stratified split}
 {\tbl
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
@@ -144,9 +136,256 @@ Violent and Personal Crimes & 287,729 & 201,410 & 86,319\\
 Other Crimes & 39,820 & 27,874 & 11,946\\
 \bottomrule
 \end{tabular*}}
-\note{The \href{https://github.com/Cynthia0209/Los-Angeles-Crime-Prediction/blob/a7398a5351cb31d1597d0bad34469d82a18f241d/initial_analysis_on_models_12_3.ipynb}{earlier 12-class notebook} used 220,117 test reports. Its XGBoost model scored 42.16\% accuracy, compared with 41.01\% for CatBoost, 40.60\% for Random Forest and 40.45\% for the tree. These are historical runs on a different target.}
+\capline{Figure A1}{Monthly reports by occurrence date}
+\noindent\begin{tikzpicture}[x=6.85pt,y=5.8pt,every node/.style={font=\plotfont,inner sep=1pt}]
+\fill[warm!8] (50,0) rectangle (59,16.45);
+\foreach \n in {0,4,8,12,16}{
+  \draw[grid,line width=.35pt] (0,\n)--(59,\n);
+  \node[anchor=east] at (-.5,\n) {\n};
+}
+\foreach \x/\yearlabel in {0/2020,12/2021,24/2022,36/2023,48/2024}{
+  \draw[muted] (\x,0)--(\x,-.45);
+  \node[anchor=north] at (\x,-.58) {\yearlabel};
+}
+\draw[steel,line width=1.35pt,line join=round] plot coordinates {(0,14.770) (1,13.701) (2,12.366) (3,11.602) (4,12.565) (5,12.511) (6,12.777) (7,12.717) (8,11.967) (9,12.345) (10,11.772) (11,11.803) (12,12.382) (13,11.397) (14,12.356) (15,12.174) (16,12.977) (17,13.090) (18,14.441) (19,13.932) (20,13.918) (21,14.468) (22,13.768) (23,13.287) (24,13.870) (25,13.511) (26,15.027) (27,15.103) (28,15.476) (29,15.540) (30,15.206) (31,15.373) (32,14.825) (33,15.635) (34,14.164) (35,15.388) (36,15.021) (37,13.977) (38,14.128) (39,13.715) (40,13.851) (41,13.786) (42,14.561) (43,14.489) (44,13.818) (45,14.385) (46,13.351) (47,13.514) (48,12.964) (49,12.030) (50,11.147) (51,8.724) (52,5.264) (53,3.996) (54,3.914) (55,3.929) (56,4.048) (57,3.997) (58,3.801) (59,3.003)};
+\draw[warm,dashed] (50,0)--(50,16.45);
+\node[anchor=east,warm] at (49.5,8.3) {March 2024};
+\fill[steel] (33,15.635) circle[radius=1.9pt];
+\node[anchor=south] at (33,16.3) {15,635};
+\fill[steel] (59,3.003) circle[radius=1.9pt];
+\node[anchor=west] at (59.4,3.003) {3,003};
+\end{tikzpicture}
+\note{The vertical axis is in thousands of reports. Shading begins with the March 2024 reporting transition.}
 
-\sub{A3\quad Final three-class results}
+\capline{Figure A2}{Ten most frequent offense descriptions, 2020--2024}
+\noindent\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={font=\plotfont,inner sep=0pt}]
+\node[anchor=west] at (0,0) {Simple assault};
+\fill[steel] (166,-4.5) rectangle (403.20,4.5);
+\node[anchor=west] at (407.20,0) {73,513};
+\node[anchor=west] at (0,-14) {Burglary from a vehicle};
+\fill[steel] (166,-18.5) rectangle (364.45,-9.5);
+\node[anchor=west] at (368.45,-14) {61,503};
+\node[anchor=west] at (0,-28) {Identity theft};
+\fill[steel] (166,-32.5) rectangle (363.86,-23.5);
+\node[anchor=west] at (367.86,-28) {61,321};
+\node[anchor=west] at (0,-42) {Aggravated assault, deadly weapon};
+\fill[steel] (166,-46.5) rectangle (331.99,-37.5);
+\node[anchor=west] at (335.99,-42) {51,444};
+\node[anchor=west] at (0,-56) {Petty theft};
+\fill[steel] (166,-60.5) rectangle (317.09,-51.5);
+\node[anchor=west] at (321.09,-56) {46,826};
+\node[anchor=west] at (0,-70) {Felony vandalism};
+\fill[steel] (166,-74.5) rectangle (315.39,-65.5);
+\node[anchor=west] at (319.39,-70) {46,299};
+\node[anchor=west] at (0,-84) {Intimate partner assault};
+\fill[steel] (166,-88.5) rectangle (314.54,-79.5);
+\node[anchor=west] at (318.54,-84) {46,035};
+\node[anchor=west] at (0,-98) {Burglary};
+\fill[steel] (166,-102.5) rectangle (294.04,-93.5);
+\node[anchor=west] at (298.04,-98) {39,683};
+\node[anchor=west] at (0,-112) {Grand theft from a vehicle};
+\fill[steel] (166,-116.5) rectangle (279.28,-107.5);
+\node[anchor=west] at (283.28,-112) {35,107};
+\node[anchor=west] at (0,-126) {Grand theft};
+\fill[steel] (166,-130.5) rectangle (255.21,-121.5);
+\node[anchor=west] at (259.21,-126) {27,649};
+\end{tikzpicture}
+\note{Labels abbreviate the primary offense descriptions in the LAPD file.}
+
+\app{Appendix B\quad Offense distributions by incident characteristics}
+\capline{Figure B1}{Recorded time of occurrence within each offense type (\%)}
+\noindent\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={font=\plotfont,inner sep=0pt}]
+\node[align=center,anchor=south] at (203,3) {Midnight--6 a.m.};
+\node[align=center,anchor=south] at (275,3) {6 a.m.--noon};
+\node[align=center,anchor=south] at (347,3) {Noon--6 p.m.};
+\node[align=center,anchor=south] at (419,3) {6 p.m.--midnight};
+\node[anchor=west] at (0,-8.5) {Simple assault};
+\fill[navy!29] (167,0) rectangle (238,-16); \node[black] at (203.0,-8.5) {11.6};
+\fill[navy!48] (239,0) rectangle (310,-16); \node[black] at (275.0,-8.5) {21.7};
+\fill[navy!76] (311,0) rectangle (382,-16); \node[white] at (347.0,-8.5) {35.7};
+\fill[navy!66] (383,0) rectangle (454,-16); \node[white] at (419.0,-8.5) {31.0};
+\node[anchor=west] at (0,-25.5) {Burglary from a vehicle};
+\fill[navy!37] (167,-17) rectangle (238,-33); \node[black] at (203.0,-25.5) {15.8};
+\fill[navy!35] (239,-17) rectangle (310,-33); \node[black] at (275.0,-25.5) {14.8};
+\fill[navy!54] (311,-17) rectangle (382,-33); \node[black] at (347.0,-25.5) {24.8};
+\fill[navy!93] (383,-17) rectangle (454,-33); \node[white] at (419.0,-25.5) {44.6};
+\node[anchor=west] at (0,-42.5) {Identity theft};
+\fill[navy!39] (167,-34) rectangle (238,-50); \node[black] at (203.0,-42.5) {16.8};
+\fill[navy!72] (239,-34) rectangle (310,-50); \node[white] at (275.0,-42.5) {33.6};
+\fill[navy!81] (311,-34) rectangle (382,-50); \node[white] at (347.0,-42.5) {38.7};
+\fill[navy!27] (383,-34) rectangle (454,-50); \node[black] at (419.0,-42.5) {10.9};
+\node[anchor=west] at (0,-59.5) {Aggravated assault, deadly weapon};
+\fill[navy!40] (167,-51) rectangle (238,-67); \node[black] at (203.0,-59.5) {17.6};
+\fill[navy!41] (239,-51) rectangle (310,-67); \node[black] at (275.0,-59.5) {18.0};
+\fill[navy!65] (311,-51) rectangle (382,-67); \node[white] at (347.0,-59.5) {30.4};
+\fill[navy!72] (383,-51) rectangle (454,-67); \node[white] at (419.0,-59.5) {34.0};
+\node[anchor=west] at (0,-76.5) {Petty theft};
+\fill[navy!26] (167,-68) rectangle (238,-84); \node[black] at (203.0,-76.5) {10.2};
+\fill[navy!53] (239,-68) rectangle (310,-84); \node[black] at (275.0,-76.5) {24.0};
+\fill[navy!91] (311,-68) rectangle (382,-84); \node[white] at (347.0,-76.5) {43.5};
+\fill[navy!49] (383,-68) rectangle (454,-84); \node[black] at (419.0,-76.5) {22.3};
+\node[anchor=west] at (0,-93.5) {Felony vandalism};
+\fill[navy!38] (167,-85) rectangle (238,-101); \node[black] at (203.0,-93.5) {16.6};
+\fill[navy!46] (239,-85) rectangle (310,-101); \node[black] at (275.0,-93.5) {20.3};
+\fill[navy!61] (311,-85) rectangle (382,-101); \node[black] at (347.0,-93.5) {28.2};
+\fill[navy!74] (383,-85) rectangle (454,-101); \node[white] at (419.0,-93.5) {34.9};
+\end{tikzpicture}
+\note{Each row uses all reports of one offense type as its denominator and sums to 100\% before rounding. The evening interval accounts for 44.6\% of burglaries from vehicles and 10.9\% of identity thefts.}
+
+\vspace{7pt}
+\capline{Figure B2}{Offense composition within each premise type (\%)}
+\noindent\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={font=\plotfont,inner sep=0pt}]
+\node[align=center,anchor=south] at (191,3) {Single-\\family};
+\node[align=center,anchor=south] at (239,3) {Street};
+\node[align=center,anchor=south] at (287,3) {Multi-\\unit};
+\node[align=center,anchor=south] at (335,3) {Parking\\lot};
+\node[align=center,anchor=south] at (383,3) {Sidewalk};
+\node[align=center,anchor=south] at (431,3) {Car or\\truck};
+\node[anchor=west] at (0,-8.5) {Simple assault};
+\fill[navy!18] (167,0) rectangle (214,-16); \node[black] at (191.0,-8.5) {7.8};
+\fill[navy!19] (215,0) rectangle (262,-16); \node[black] at (239.0,-8.5) {8.5};
+\fill[navy!21] (263,0) rectangle (310,-16); \node[black] at (287.0,-8.5) {9.8};
+\fill[navy!21] (311,0) rectangle (358,-16); \node[black] at (335.0,-8.5) {9.6};
+\fill[navy!40] (359,0) rectangle (406,-16); \node[black] at (383.0,-8.5) {22.1};
+\fill[navy!8] (407,0) rectangle (454,-16); \node[black] at (431.0,-8.5) {1.0};
+\node[anchor=west] at (0,-25.5) {Burglary from a vehicle};
+\fill[navy!8] (167,-17) rectangle (214,-33); \node[black] at (191.0,-25.5) {1.3};
+\fill[navy!35] (215,-17) rectangle (262,-33); \node[black] at (239.0,-25.5) {18.4};
+\fill[navy!9] (263,-17) rectangle (310,-33); \node[black] at (287.0,-25.5) {1.7};
+\fill[navy!51] (311,-17) rectangle (358,-33); \node[black] at (335.0,-25.5) {29.0};
+\fill[navy!10] (359,-17) rectangle (406,-33); \node[black] at (383.0,-25.5) {2.9};
+\fill[navy!12] (407,-17) rectangle (454,-33); \node[black] at (431.0,-25.5) {3.6};
+\node[anchor=west] at (0,-42.5) {Identity theft};
+\fill[navy!36] (167,-34) rectangle (214,-50); \node[black] at (191.0,-42.5) {19.2};
+\fill[navy!7] (215,-34) rectangle (262,-50); \node[black] at (239.0,-42.5) {0.8};
+\fill[navy!29] (263,-34) rectangle (310,-50); \node[black] at (287.0,-42.5) {14.6};
+\fill[navy!7] (311,-34) rectangle (358,-50); \node[black] at (335.0,-42.5) {0.4};
+\fill[navy!6] (359,-34) rectangle (406,-50); \node[black] at (383.0,-42.5) {0.2};
+\fill[navy!6] (407,-34) rectangle (454,-50); \node[black] at (431.0,-42.5) {0.1};
+\node[anchor=west] at (0,-59.5) {Aggravated assault, deadly weapon};
+\fill[navy!11] (167,-51) rectangle (214,-67); \node[black] at (191.0,-59.5) {3.4};
+\fill[navy!26] (215,-51) rectangle (262,-67); \node[black] at (239.0,-59.5) {13.1};
+\fill[navy!13] (263,-51) rectangle (310,-67); \node[black] at (287.0,-59.5) {4.3};
+\fill[navy!19] (311,-51) rectangle (358,-67); \node[black] at (335.0,-59.5) {8.4};
+\fill[navy!37] (359,-51) rectangle (406,-67); \node[black] at (383.0,-59.5) {20.1};
+\fill[navy!7] (407,-51) rectangle (454,-67); \node[black] at (431.0,-59.5) {0.6};
+\node[anchor=west] at (0,-76.5) {Petty theft};
+\fill[navy!13] (167,-68) rectangle (214,-84); \node[black] at (191.0,-76.5) {4.7};
+\fill[navy!9] (215,-68) rectangle (262,-84); \node[black] at (239.0,-76.5) {1.7};
+\fill[navy!18] (263,-68) rectangle (310,-84); \node[black] at (287.0,-76.5) {7.7};
+\fill[navy!10] (311,-68) rectangle (358,-84); \node[black] at (335.0,-76.5) {2.5};
+\fill[navy!13] (359,-68) rectangle (406,-84); \node[black] at (383.0,-76.5) {4.4};
+\fill[navy!7] (407,-68) rectangle (454,-84); \node[black] at (431.0,-76.5) {0.7};
+\node[anchor=west] at (0,-93.5) {Felony vandalism};
+\fill[navy!11] (167,-85) rectangle (214,-101); \node[black] at (191.0,-93.5) {3.2};
+\fill[navy!15] (215,-85) rectangle (262,-101); \node[black] at (239.0,-93.5) {5.6};
+\fill[navy!11] (263,-85) rectangle (310,-101); \node[black] at (287.0,-93.5) {3.2};
+\fill[navy!16] (311,-85) rectangle (358,-101); \node[black] at (335.0,-93.5) {6.6};
+\fill[navy!8] (359,-85) rectangle (406,-101); \node[black] at (383.0,-93.5) {1.5};
+\fill[navy!100] (407,-85) rectangle (454,-101); \node[white] at (431.0,-93.5) {61.9};
+\end{tikzpicture}
+\note{Each cell gives a percentage of all reports at the indicated type of premises. The two residential columns distinguish single-family homes and multi-unit dwellings. Only the six most frequent offenses are shown.}
+
+\vspace{7pt}
+\capline{Figure B3}{Offense composition within each recorded victim age group (\%)}
+\noindent\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={font=\plotfont,inner sep=0pt}]
+\node[align=center,anchor=south] at (191,3) {1--17};
+\node[align=center,anchor=south] at (239,3) {18--24};
+\node[align=center,anchor=south] at (287,3) {25--34};
+\node[align=center,anchor=south] at (335,3) {35--49};
+\node[align=center,anchor=south] at (383,3) {50--64};
+\node[align=center,anchor=south] at (431,3) {65--100};
+\node[anchor=west] at (0,-8.5) {Simple assault};
+\fill[navy!93] (167,0) rectangle (214,-16); \node[white] at (191.0,-8.5) {15.9};
+\fill[navy!59] (215,0) rectangle (262,-16); \node[black] at (239.0,-8.5) {9.6};
+\fill[navy!54] (263,0) rectangle (310,-16); \node[black] at (287.0,-8.5) {8.7};
+\fill[navy!56] (311,0) rectangle (358,-16); \node[black] at (335.0,-8.5) {9.1};
+\fill[navy!73] (359,0) rectangle (406,-16); \node[white] at (383.0,-8.5) {12.2};
+\fill[navy!69] (407,0) rectangle (454,-16); \node[white] at (431.0,-8.5) {11.4};
+\node[anchor=west] at (0,-25.5) {Burglary from a vehicle};
+\fill[navy!8] (167,-17) rectangle (214,-33); \node[black] at (191.0,-25.5) {0.3};
+\fill[navy!48] (215,-17) rectangle (262,-33); \node[black] at (239.0,-25.5) {7.7};
+\fill[navy!66] (263,-17) rectangle (310,-33); \node[white] at (287.0,-25.5) {11.0};
+\fill[navy!54] (311,-17) rectangle (358,-33); \node[black] at (335.0,-25.5) {8.8};
+\fill[navy!44] (359,-17) rectangle (406,-33); \node[black] at (383.0,-25.5) {7.0};
+\fill[navy!35] (407,-17) rectangle (454,-33); \node[black] at (431.0,-25.5) {5.2};
+\node[anchor=west] at (0,-42.5) {Identity theft};
+\fill[navy!11] (167,-34) rectangle (214,-50); \node[black] at (191.0,-42.5) {0.9};
+\fill[navy!35] (215,-34) rectangle (262,-50); \node[black] at (239.0,-42.5) {5.3};
+\fill[navy!56] (263,-34) rectangle (310,-50); \node[black] at (287.0,-42.5) {9.1};
+\fill[navy!58] (311,-34) rectangle (358,-50); \node[black] at (335.0,-42.5) {9.4};
+\fill[navy!53] (359,-34) rectangle (406,-50); \node[black] at (383.0,-42.5) {8.5};
+\fill[navy!61] (407,-34) rectangle (454,-50); \node[black] at (431.0,-42.5) {10.0};
+\node[anchor=west] at (0,-59.5) {Aggravated assault, deadly weapon};
+\fill[navy!57] (167,-51) rectangle (214,-67); \node[black] at (191.0,-59.5) {9.2};
+\fill[navy!51] (215,-51) rectangle (262,-67); \node[black] at (239.0,-59.5) {8.2};
+\fill[navy!44] (263,-51) rectangle (310,-67); \node[black] at (287.0,-59.5) {6.9};
+\fill[navy!43] (311,-51) rectangle (358,-67); \node[black] at (335.0,-59.5) {6.8};
+\fill[navy!45] (359,-51) rectangle (406,-67); \node[black] at (383.0,-59.5) {7.1};
+\fill[navy!32] (407,-51) rectangle (454,-67); \node[black] at (431.0,-59.5) {4.8};
+\node[anchor=west] at (0,-76.5) {Petty theft};
+\fill[navy!15] (167,-68) rectangle (214,-84); \node[black] at (191.0,-76.5) {1.6};
+\fill[navy!43] (215,-68) rectangle (262,-84); \node[black] at (239.0,-76.5) {6.8};
+\fill[navy!44] (263,-68) rectangle (310,-84); \node[black] at (287.0,-76.5) {6.9};
+\fill[navy!41] (311,-68) rectangle (358,-84); \node[black] at (335.0,-76.5) {6.4};
+\fill[navy!39] (359,-68) rectangle (406,-84); \node[black] at (383.0,-76.5) {6.0};
+\fill[navy!44] (407,-68) rectangle (454,-84); \node[black] at (431.0,-76.5) {6.9};
+\node[anchor=west] at (0,-93.5) {Felony vandalism};
+\fill[navy!8] (167,-85) rectangle (214,-101); \node[black] at (191.0,-93.5) {0.3};
+\fill[navy!36] (215,-85) rectangle (262,-101); \node[black] at (239.0,-93.5) {5.4};
+\fill[navy!40] (263,-85) rectangle (310,-101); \node[black] at (287.0,-93.5) {6.2};
+\fill[navy!44] (311,-85) rectangle (358,-101); \node[black] at (335.0,-93.5) {6.9};
+\fill[navy!46] (359,-85) rectangle (406,-101); \node[black] at (383.0,-93.5) {7.3};
+\fill[navy!41] (407,-85) rectangle (454,-101); \node[black] at (431.0,-93.5) {6.4};
+\end{tikzpicture}
+\note{Each column uses all reports in the specified age group as its denominator. The percentages describe the mix of reported offenses among retained cases. Individual victimization rates require population or exposure data.}
+
+\medskip
+\noindent\textit{Scale.} Darker cells indicate larger percentages within each panel. The color scale varies by panel. Figures B2 and B3 include all reported offense types in each column denominator.
+
+\app{Appendix C\quad Classification results}
+\capline{Figure C1}{XGBoost test recall by offense in the twelve-class analysis}
+\noindent\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={font=\plotfont,inner sep=0pt}]
+\node[anchor=west] at (0,0) {Theft from a vehicle};
+\fill[steel] (166,-4.5) rectangle (383.80,4.5);
+\node[anchor=west] at (387.80,0) {72\%};
+\node[anchor=west] at (0,-14) {Fraud and identity theft};
+\fill[steel] (166,-18.5) rectangle (344.48,-9.5);
+\node[anchor=west] at (348.48,-14) {59\%};
+\node[anchor=west] at (0,-28) {Assault and battery};
+\fill[steel] (166,-32.5) rectangle (320.27,-23.5);
+\node[anchor=west] at (324.27,-28) {51\%};
+\node[anchor=west] at (0,-42) {Other theft};
+\fill[steel] (166,-46.5) rectangle (311.20,-37.5);
+\node[anchor=west] at (315.20,-42) {48\%};
+\node[anchor=west] at (0,-56) {Vandalism and property damage};
+\fill[steel] (166,-60.5) rectangle (265.82,-51.5);
+\node[anchor=west] at (269.82,-56) {33\%};
+\node[anchor=west] at (0,-70) {Burglary};
+\fill[steel] (166,-74.5) rectangle (253.72,-65.5);
+\node[anchor=west] at (257.73,-70) {29\%};
+\node[anchor=west] at (0,-84) {Sexual offenses};
+\fill[steel] (166,-88.5) rectangle (244.65,-79.5);
+\node[anchor=west] at (248.65,-84) {26\%};
+\node[anchor=west] at (0,-98) {Domestic violence};
+\fill[steel] (166,-102.5) rectangle (229.53,-93.5);
+\node[anchor=west] at (233.53,-98) {21\%};
+\node[anchor=west] at (0,-112) {Other crimes};
+\fill[steel] (166,-116.5) rectangle (196.25,-107.5);
+\node[anchor=west] at (200.25,-112) {10\%};
+\node[anchor=west] at (0,-126) {Robbery};
+\fill[steel] (166,-130.5) rectangle (172.05,-121.5);
+\node[anchor=west] at (176.05,-126) {2\%};
+\node[anchor=west] at (0,-140) {Homicide};
+\fill[steel] (166,-144.5) rectangle (166.00,-135.5);
+\node[anchor=west] at (170.00,-140) {0\%};
+\node[anchor=west] at (0,-154) {Vehicle theft};
+\fill[steel] (166,-158.5) rectangle (166.00,-149.5);
+\node[anchor=west] at (170.00,-154) {0\%};
+\end{tikzpicture}
+\note{The \href{https://github.com/Cynthia0209/Los-Angeles-Crime-Prediction/blob/a7398a5351cb31d1597d0bad34469d82a18f241d/initial_analysis_on_models_12_3.ipynb}{earlier specification} used 220,117 test reports. Test accuracy was 42.16\% for XGBoost, 41.01\% for CatBoost, 40.60\% for Random Forest, and 40.45\% for the decision tree. The figure shows recall rounded to whole percentages.}
+
+\capline{Table C1}{Three-class performance by model and evaluation sample}
 {\tbl
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
@@ -157,29 +396,39 @@ Model & Accuracy & Macro F1 & Macro F1 & Accuracy & Macro F1\\
 Decision Tree & 67.12\% & .4677 & --- & 66.50\% & .4604\\
 Random Forest & 65.73\% & .4556 & .4539 & 65.75\% & .4560\\
 CatBoost & 69.01\% & .4828 & .4784 & 68.71\% & .4795\\
-\textbf{XGBoost} & 70.03\% & .4969 & .4839 & \hl{68.97\%} & \hl{.4854}\\
+\textbf{XGBoost} & 70.03\% & .4969 & .4839 & \textbf{68.97\%} & \textbf{.4854}\\
 \bottomrule
 \end{tabular*}}
-\note{We scored each refitted model on its training data. Validation shows the mean across three folds for each winning setting. We fixed the decision tree depth in advance.}
+\note{Training scores use the fitted model on all training observations. Validation reports the mean macro F1 of the selected setting across three folds. We fixed the depth of the decision tree before fitting.}
 
-\sub{A4\quad Which cases did XGBoost recover on the test set?}
+\capline{Table C2}{Test results by class for the three-category outcome}
 {\tbl
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
-Category & Recall (0--100\%) & Recall & Precision & F1\\
+Class & Decision Tree & Random Forest & CatBoost & XGBoost\\
 \midrule
-Property and Financial & \makebox[100pt][l]{\barplot{81}} & .81 & .71 & .76\\
-Violent and Personal & \barplot{61} & .61 & .66 & .63\\
-Other & \barplot{4} & .04 & .68 & .07\\
+Property and Financial & .68 / .82 / .74 & .68 / .80 / .73 & .70 / .81 / .75 & .71 / .81 / .76\\
+Violent and Personal & .64 / .53 / .58 & .62 / .55 / .58 & .66 / .60 / .63 & .66 / .61 / .63\\
+Other Crimes & .61 / .03 / .06 & .71 / .03 / .05 & .71 / .03 / .06 & .68 / .04 / .07\\
 \bottomrule
 \end{tabular*}}
-\note{Class metrics are rounded to two decimals. The other three models each had .03 recall for Other Crimes.}
+\note{Each cell gives precision / recall / F1. All four models used the same 220,086 test observations.}
 
-\newpage
-\kicker{APPENDIX B\quad FOLLOW-UP EXPERIMENTS}
-\tit{Comparisons on the same validation folds}
+\capline{Table C3}{Selected hyperparameters}
+{\tbl
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Model & Parameter settings\\
+\midrule
+Random Forest & 50 trees, depth 8, minimum leaf size 100, feature fraction 0.75\\
+CatBoost & 150 iterations, depth 8, learning rate 0.30\\
+XGBoost & 200 rounds, depth 8, learning rate 0.10, gamma 0.005,\\
+& row fraction 0.75, column fraction 1.00, minimum child weight 3\\
+\bottomrule
+\end{tabular*}}
 
-\sub{B1\quad What changes when we vary one part of the model?}
+\app{Appendix D\quad Training-set experiments}
+\capline{Table D1}{Mean three-fold validation scores with fixed XGBoost parameters}
 {\tbl
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
@@ -195,32 +444,50 @@ Time and place & 65.11\% & .4404 & .5274 & .0122 & .0238\\
 Time, place and age & 67.07\% & .4599 & .5957 & .0210 & .0406\\
 All except premise & 62.33\% & .4196 & .6213 & .0121 & .0236\\
 \midrule
-\textbf{All eight, unweighted} & \hl{68.84\%} & .4839 & .6334 & .0344 & .0652\\
+\textbf{All eight, unweighted} & \textbf{68.84\%} & .4839 & .6334 & .0344 & .0652\\
 Recorded hour & 69.18\% & .4869 & .6411 & .0348 & .0660\\
 Shuffled hour & 68.80\% & .4831 & .6313 & .0335 & .0637\\
 Balanced class weights & 56.54\% & .4881 & .1240 & .5892 & .2049\\
 \bottomrule
 \end{tabular*}}
-\note{Each row averages three validation scores per metric. We assigned zero precision when a fold had no predictions for Other Crimes. We used inverse-frequency weights \(n/(3n_c)\) calculated from each fitting fold. Each of the last three rows changes only one aspect of the original model.}
+\note{The final three rows each modify the eight-feature model. We assigned zero precision for a class with no predictions.}
 
-\sub{B2\quad Why we included a shuffled-hour control}
+\capline{Table D2}{Time encoding, conflicting labels, and fold-level accuracy}
 {\tbl
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
 & \multicolumn{2}{c}{Training data} & \multicolumn{3}{c}{Validation accuracy by fold}\\
 \cmidrule(lr){2-3}\cmidrule(l){4-6}
-Time input & Unique inputs & Mixed cases & 1 & 2 & 3\\
+Time input & Distinct profiles & Conflicting rows & 1 & 2 & 3\\
 \midrule
 Six-hour period & 417,089 & 88,409 & 68.98\% & 68.80\% & 68.74\%\\
 Recorded hour & 487,369 & 20,849 & 69.28\% & 69.15\% & 69.11\%\\
 Shuffled hour & 489,714 & 20,488 & 68.96\% & 68.73\% & 68.70\%\\
 \bottomrule
 \end{tabular*}}
-\note{We shuffled the training hours once within each time period using seed 42, without using labels. The control retains the period and its overall distribution of hours. We used a single permutation as a diagnostic check.}
+\note{Conflicting rows share all predictor values with a different class. We shuffled hours once per interval (seed 42).}
 
-\sub{B3\quad Reproduction and limitations}
-{\small
-We used seed 42 for the stratified 70/30 split and three unshuffled stratified folds for tuning. We searched 1,296 XGBoost, 96 Random Forest and 9 CatBoost configurations. We held the selected XGBoost settings fixed in B1 and B2, using 200 trees, depth 8, learning rate 0.1, gamma 0.005, subsample 0.75, all columns and minimum child weight 3.
+\capline{Figure D1}{Performance with and without inverse-frequency class weights}
+\noindent\begin{tikzpicture}[x=3.65pt,y=1pt,every node/.style={font=\plotfont,inner sep=1pt}]
+\foreach \x in {0,20,40,60,80}{
+  \draw[grid] (\x,-73)--(\x,9);
+  \node[anchor=north] at (\x,-76) {\x\%};
+}
+\foreach \y/\lab/\a/\b in {0/Other recall/3.44/58.92,-31/Other precision/63.34/12.40,-62/Overall accuracy/68.84/56.54}{
+  \node[anchor=west] at (-32,\y) {\lab};
+  \draw[muted!65,line width=1pt] (\a,\y)--(\b,\y);
+  \fill[steel] (\a,\y) circle[radius=3pt];
+  \fill[warm] (\b,\y) ++(-2.8pt,-2.8pt) rectangle ++(5.6pt,5.6pt);
+  \node[above=3.5pt,steel] at (\a,\y) {\a};
+  \node[below=3.5pt,warm] at (\b,\y) {\b};
+}
+\fill[steel] (12,26) circle[radius=3pt];
+\node[anchor=west] at (14,26) {Unweighted};
+\fill[warm] (44,26) ++(-2.8pt,-2.8pt) rectangle ++(5.6pt,5.6pt);
+\node[anchor=west] at (46,26) {Balanced weights};
+\end{tikzpicture}
+\note{A report from class \(c\) received weight \(n/(3n_c)\), where \(n_c\) and \(n\) are the class and total counts in the fitting fold. Points show mean validation percentages.}
 
-We encoded categorical values as integers before the split. This exposed the vocabulary and imposed an order on some nominal fields. In a new evaluation we would fit encoders inside each fold and test on a later period with consistent reporting. We inspected the test set during the original model comparison and reused the tuning folds for these experiments. These results describe our sample and do not establish performance on future reports.}
+\medskip
+\note{\textit{Reproducibility.} We used seed 42 for the split and three stratified folds without shuffling. Encoding before the split exposed the full set of categories and imposed an ordering on nominal inputs. A future evaluation should fit encoders within each fold. All experiments here used training records exclusively.}
 \end{document}
